@@ -1,0 +1,51 @@
+[
+   {
+        "name": "Black Panther",
+        "origin": "Republic of Congo", 
+        "city": "Brazzaville",
+        "known": "Poet and slam artist",
+        "year": "2022"
+    },
+    {
+        "name": "Marc Kelly Smith",
+        "origin": "USA",
+        "city": "Chicago",
+        "known": "Founder of slam poetry and the Uptown Poetry Slam.",
+        "year": "1984"
+    },
+    {
+        "name": "Saul Williams",
+        "origin": "USA",
+        "city": "New York",
+        "known": "Poet, musician, and actor known for merging hip-hop and spoken word.",
+        "year": "1990s"
+    },
+    {
+        "name": "Sarah Kay",
+        "origin": "USA",
+        "city": "New York",
+        "known": "Founder of Project VOICE, bringing spoken word poetry to schools.",
+        "year": "2004"
+    },
+    {
+        "name": "Souleymane Diamanka",
+        "origin": "France",
+        "city": "Bordeaux",
+        "known": "Franco-Senegalese poet who blends Wolof and French in his performances.",
+        "year": "2000s"
+    },
+    {
+        "name": "Grand Corps Malade",
+        "origin": "France",
+        "city": "Paris",
+        "known": "One of the most famous French slam poets, known for his emotional storytelling.",
+        "year": "2000s"
+    },
+    {
+        "name": "Gil Scott-Heron",
+        "origin": "USA",
+        "city": "New York",
+        "known": "Pioneer of spoken word and proto-rap, known as the godfather of rap.",
+        "year": "1970s"
+    }
+]
