@@ -3,10 +3,7 @@ import { showError } from "./messages.js";
 
 const form = document.getElementById("joinForm");
 const formMessage = document.getElementById("formMessage");
-const successMessage = document.getElementById("successMessage");
-const successText = document.getElementById("successText");
 const lastSubmission = document.getElementById("savedSubmission");
-const newResponseButton = document.getElementById("resetBtn");
 const interestError = document.getElementById("interestError");
 
 // returns a list with the values of the checked interests
@@ -114,26 +111,12 @@ function handleSubmit(event) {
     }
     saveSubmission(data);
     showLastSubmission();
-
-    form.hidden = true;
-    successText.textContent = `Thank you, ${data.firstName}. We saved your interest on this device.`;
-    successMessage.hidden = false;
-}
-
-// lets the visitor fill the form again
-function resetForm() {
     form.reset();
-    form.hidden = false;
-    successMessage.hidden = true;
     if (formMessage) {
         formMessage.textContent = "";
-    }
-    if (interestError) {
-        interestError.hidden = true;
     }
 }
 
 form.addEventListener("submit", handleSubmit);
-newResponseButton.addEventListener("click", resetForm);
 
 showLastSubmission();
