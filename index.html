@@ -17,8 +17,8 @@
     <link rel="stylesheet" href="styles/normalize.css">
     <link rel="stylesheet" href="styles/small.css">
     <link rel="stylesheet" href="styles/large.css">
-    <script src="scripts/navigation.js" defer></script>
-    <script src="scripts/index.js" defer></script>
+    <script src="scripts/navigation.js" type="module"></script>
+    <script src="scripts/index.js" type="module"></script> 
 </head>
 <body>
     <header>
@@ -70,10 +70,30 @@
                 <h3 id="poemTitle"></h3>
                 <p id="poemAuthor"></p>
                 <blockquote id="poemExcerpt"></blockquote>
-                <button id="loadPoemBtn">Read Another Poem</button>         
+                <button id="loadPoemBtn">Read Another Poem</button> 
+                <button id="favoriteBtn" class="favorite-btn" type="button" aria-pressed="false">♡ Save</button>        
             </div>
             </div>
         </section>
+
+        <section class="section">
+                <div>
+                    <h2>Search a Poem by Author</h2>
+                    <form id="searchForm">
+                        <label for="authorInput">Author name (try Emily Dickinson)</label>
+                        <input id="authorInput" type="text" name="author">
+                        <button type="submit">Search</button>
+                    </form>
+                    <p id="searchMessage" aria-live="polite"></p>
+                </div>
+            </section>
+
+            <section class="section-alt">
+                <div>
+                    <h2>My Favorite Poems</h2>
+                    <ul id="favoritesList"></ul>
+                </div>
+            </section>
 
         <section class="section">
             <div>

@@ -1,64 +1,139 @@
-const joinForm = document.getElementById("joinForm");
+import { saveSubmission, getSubmission } from "./storage.js";
+import { showError } from "./messages.js";
+
+const form = document.getElementById("joinForm");
+const formMessage = document.getElementById("formMessage");
 const successMessage = document.getElementById("successMessage");
 const successText = document.getElementById("successText");
+const lastSubmission = document.getElementById("savedSubmission");
+const newResponseButton = document.getElementById("resetBtn");
 const interestError = document.getElementById("interestError");
-const savedSubmission = document.getElementById("savedSubmission");
-const resetButton = document.getElementById("resetBtn");
-const storageKey = "slamvoicesLastSubmission";
 
-function displaySavedSubmission(submission) {
-	savedSubmission.replaceChildren();
+// returns a list with the values of the checked interests
+function getSelectedInterests() {
+    const checked = document.querySelectorAll("input[name='interests']:checked");
+    const interests = [];
 
-	const name = document.createElement("p");
-	const email = document.createElement("p");
-	const details = document.createElement("p");
+    checked.forEach((checkbox) => {
+        interests.push(checkbox.value);
+    });
 
-	name.textContent = `${submission.firstName} ${submission.lastName}`;
-	email.textContent = submission.email;
-	details.textContent = `${submission.age} | ${submission.experience} | ${submission.interests.join(", ")}`;
-
-	savedSubmission.append(name, email, details);
+    return interests;
 }
 
-const previousSubmission = localStorage.getItem(storageKey);
-if (previousSubmission) {
-	displaySavedSubmission(JSON.parse(previousSubmission));
+// returns an error message, or an empty text if everything is fine
+function validateForm(data) {
+    if (data.firstName === "" || data.lastName === "" || data.email === "") {
+        return "Please fill in your name and your email.";
+    }
+
+    if (!data.email.includes("@")) {
+        return "Please type a valid email address.";
+    }
+
+    if (data.age === "" || data.experience === "") {
+        return "Please choose your age group and your experience level.";
+    }
+
+    if (data.interests.length === 0) {
+        return "Please select at least one interest.";
+    }
+
+    return "";
 }
 
-joinForm.addEventListener("submit", (event) => {
-	event.preventDefault();
+// adds one line like "Name: Aminata" in the container
+function addLine(container, label, value) {
+    const line = document.createElement("p");
+    const strong = document.createElement("strong");
 
-	const interests = [...joinForm.querySelectorAll('input[name="interests"]:checked')]
-		.map((checkbox) => checkbox.value);
+    strong.textContent = `${label}: `;
+    line.append(strong, value);
+    container.appendChild(line);
+}
 
-	if (interests.length === 0) {
-		interestError.hidden = false;
-		joinForm.querySelector('input[name="interests"]').focus();
-		return;
-	}
+// shows the last submission saved in localStorage
+function showLastSubmission() {
+    const data = getSubmission();
 
-	interestError.hidden = true;
+    lastSubmission.replaceChildren();
 
-	const submission = {
-		firstName: joinForm.elements.firstName.value.trim(),
-		lastName: joinForm.elements.lastName.value.trim(),
-		email: joinForm.elements.email.value.trim(),
-		age: joinForm.elements.age.value,
-		experience: joinForm.elements.experience.value,
-		interests,
-		message: joinForm.elements.message.value.trim()
-	};
+    if (data === null) {
+        lastSubmission.textContent = "No previous submission found.";
+        return;
+    }
 
-	localStorage.setItem(storageKey, JSON.stringify(submission));
-	successText.textContent = `Thank you, ${submission.firstName}. Your interest has been recorded.`;
-	joinForm.hidden = true;
-	successMessage.hidden = false;
-	displaySavedSubmission(submission);
-});
+    addLine(lastSubmission, "Name", `${data.firstName} ${data.lastName}`);
+    addLine(lastSubmission, "Email", data.email);
+    addLine(lastSubmission, "Age group", data.age);
+    addLine(lastSubmission, "Experience", data.experience);
+    addLine(lastSubmission, "Interests", data.interests.join(", "));
+    addLine(lastSubmission, "Message", data.message || "None");
+    addLine(lastSubmission, "Date", data.date);
+}
 
-resetButton.addEventListener("click", () => {
-	joinForm.reset();
-	joinForm.hidden = false;
-	successMessage.hidden = true;
-	document.getElementById("firstName").focus();
-});
+// runs when the form is sent
+function handleSubmit(event) {
+    event.preventDefault();
+
+    const data = {
+        firstName: document.getElementById("firstName").value.trim(),
+        lastName: document.getElementById("lastName").value.trim(),
+        email: document.getElementById("email").value.trim(),
+        age: document.getElementById("age").value,
+        experience: document.getElementById("experience").value,
+        interests: getSelectedInterests(),
+        message: document.getElementById("message").value.trim(),
+        date: new Date().toLocaleDateString("en-US", {
+            year: "numeric",
+            month: "long",
+            day: "numeric"
+        })
+    };
+
+    const error = validateForm(data);
+
+    if (error !== "") {
+        if (data.interests.length === 0 && interestError) {
+            interestError.hidden = false;
+        } else if (interestError) {
+            interestError.hidden = true;
+        }
+
+        if (formMessage) {
+            showError(formMessage, error);
+        }
+        return;
+    }
+
+    if (formMessage) {
+        formMessage.textContent = "";
+    }
+    if (interestError) {
+        interestError.hidden = true;
+    }
+    saveSubmission(data);
+    showLastSubmission();
+
+    form.hidden = true;
+    successText.textContent = `Thank you, ${data.firstName}. We saved your interest on this device.`;
+    successMessage.hidden = false;
+}
+
+// lets the visitor fill the form again
+function resetForm() {
+    form.reset();
+    form.hidden = false;
+    successMessage.hidden = true;
+    if (formMessage) {
+        formMessage.textContent = "";
+    }
+    if (interestError) {
+        interestError.hidden = true;
+    }
+}
+
+form.addEventListener("submit", handleSubmit);
+newResponseButton.addEventListener("click", resetForm);
+
+showLastSubmission();

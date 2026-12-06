@@ -17,8 +17,8 @@
     <link rel="stylesheet" href="styles/normalize.css">
     <link rel="stylesheet" href="styles/small.css">
     <link rel="stylesheet" href="styles/large.css">
-    <script src="scripts/navigation.js" defer></script>
-    <script src="scripts/contact.js" defer></script>
+    <script src="scripts/navigation.js" type="module"></script>
+    <script src="scripts/contact.js" type="module"></script>
 </head>
 <body>
      <header>
@@ -109,6 +109,7 @@
                     </fieldset>
 
                     <button type="submit" class="btn-primary">Submit My Interest</button>
+                    <p id="formMessage" class="form-error" role="alert"></p>
                 </form>
 
                 <div class="success-message" id="successMessage" role="status" hidden>

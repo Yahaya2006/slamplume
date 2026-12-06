@@ -1,115 +1,103 @@
-const rulesGrid = document.getElementById("rulesGrid");
-const fullPoetsGrid = document.getElementById("fullPoetsGrid");
-const filteredPoetsGrid = document.getElementById("filteredPoetsGrid");
+import { rules, poets } from "./localData.js";
+import { addPoetCard } from "./poetView.js";
+
+const rulesContainer = document.getElementById("rulesGrid");
+const allPoetsContainer = document.getElementById("fullPoetsGrid");
+const filteredPoetsContainer = document.getElementById("filteredPoetsGrid");
 const filterBar = document.getElementById("filterBar");
 
-let allPoets = [];
+// shows the rule cards
+function showRules() {
+    rules.forEach((rule) => {
+        const card = document.createElement("article");
+        const title = document.createElement("h3");
+        const description = document.createElement("p");
 
-async function loadRules() {
-	try {
-		const response = await fetch("./data/rules.json");
-		if (!response.ok) {
-			throw new Error(`HTTP ${response.status}`);
-		}
+        card.classList.add("rule-card");
+        title.textContent = rule.title;
+        description.textContent = rule.description;
 
-		const rules = await response.json();
-
-		rules.forEach((rule) => {
-			const card = document.createElement("article");
-			const title = document.createElement("h3");
-			const description = document.createElement("p");
-
-			card.classList.add("rule-card");
-			title.textContent = rule.title;
-			description.textContent = rule.description;
-			card.append(title, description);
-			rulesGrid.appendChild(card);
-		});
-	} catch (error) {
-		rulesGrid.textContent = "The rules could not be loaded.";
-		console.error("Error loading rules:", error);
-	}
+        card.append(title, description);
+        rulesContainer.appendChild(card);
+    });
 }
 
-function createPoetCard(poet) {
-	const card = document.createElement("article");
-	const name = document.createElement("h3");
-	const location = document.createElement("p");
-	const description = document.createElement("p");
-	const year = document.createElement("p");
+// shows the poet cards of a list inside a container
+function showPoets(list, container) {
+    container.replaceChildren();
 
-	card.classList.add("famous-poet-card");
-	name.textContent = poet.name;
-	location.textContent = `${poet.city}, ${poet.origin}`;
-	description.textContent = poet.known;
-	year.textContent = `Active: ${poet.year}`;
+    if (list.length === 0) {
+        container.textContent = "No poets found for this filter.";
+        return;
+    }
 
-	card.append(name, location, description, year);
-	return card;
+    list.forEach((poet) => {
+        addPoetCard(poet, container);
+    });
 }
 
-function displayPoets(poets, grid) {
-	grid.replaceChildren();
+// makes a list of the different origins (USA, France...)
+function getOrigins() {
+    const origins = [];
 
-	poets.forEach((poet) => {
-		grid.appendChild(createPoetCard(poet));
-	});
+    poets.forEach((poet) => {
+        if (!origins.includes(poet.origin)) {
+            origins.push(poet.origin);
+        }
+    });
+
+    return origins;
 }
 
-function showPoetsFrom(origin) {
-	if (origin === "all") {
-		displayPoets(allPoets, filteredPoetsGrid);
-		return;
-	}
+function createFilterButton(label, origin) {
+    const button = document.createElement("button");
 
-	const matchingPoets = allPoets.filter((poet) => poet.origin === origin);
-	displayPoets(matchingPoets, filteredPoetsGrid);
+    button.textContent = label;
+    button.type = "button";
+    button.dataset.origin = origin;
+    button.classList.add("filter-btn");
+
+    return button;
 }
 
-function createFilterButtons() {
-	const origins = ["All"];
+function buildFilterButtons() {
+    const allButton = createFilterButton("All", "all");
 
-	allPoets.forEach((poet) => {
-		if (!origins.includes(poet.origin)) {
-			origins.push(poet.origin);
-		}
-	});
+    allButton.classList.add("active");
+    filterBar.appendChild(allButton);
 
-	origins.forEach((originName, index) => {
-		const button = document.createElement("button");
-		const origin = index === 0 ? "all" : originName;
-
-		button.classList.add("filter-button");
-		button.textContent = originName;
-		button.setAttribute("aria-pressed", String(index === 0));
-		button.addEventListener("click", () => {
-			filterBar.querySelectorAll("button").forEach((filterButton) => {
-				filterButton.setAttribute("aria-pressed", String(filterButton === button));
-			});
-			showPoetsFrom(origin);
-		});
-
-		filterBar.appendChild(button);
-	});
+    getOrigins().forEach((origin) => {
+        filterBar.appendChild(createFilterButton(origin, origin));
+    });
 }
 
-async function loadPoets() {
-	try {
-		const response = await fetch("./data/slampoet.json");
-		if (!response.ok) {
-			throw new Error(`HTTP ${response.status}`);
-		}
+// runs when the visitor clicks in the filter bar
+function handleFilterClick(event) {
+    if (!event.target.matches("button")) {
+        return;
+    }
 
-		allPoets = await response.json();
-		displayPoets(allPoets, fullPoetsGrid);
-		createFilterButtons();
-		showPoetsFrom("all");
-	} catch (error) {
-		fullPoetsGrid.textContent = "The poets could not be loaded.";
-		filteredPoetsGrid.textContent = "The poet filters are unavailable.";
-		console.error("Error loading poets:", error);
-	}
+    const buttons = filterBar.querySelectorAll("button");
+
+    buttons.forEach((button) => {
+        button.classList.remove("active");
+    });
+    event.target.classList.add("active");
+
+    const selected = event.target.dataset.origin;
+
+    if (selected === "all") {
+        showPoets(poets, filteredPoetsContainer);
+    } else {
+        const filtered = poets.filter((poet) => poet.origin === selected);
+
+        showPoets(filtered, filteredPoetsContainer);
+    }
 }
 
-loadRules();
-loadPoets();
+filterBar.addEventListener("click", handleFilterClick);
+
+showRules();
+buildFilterButtons();
+showPoets(poets, allPoetsContainer);
+showPoets(poets, filteredPoetsContainer);

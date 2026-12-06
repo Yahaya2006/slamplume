@@ -196,12 +196,15 @@ header {
     margin: 1rem 0;
 }
 
+.filter-btn,
 .filter-button {
     border: 1px solid currentColor;
     background-color: transparent;
     color: inherit;
 }
 
+.filter-btn.active,
+.filter-btn[aria-pressed="true"],
 .filter-button[aria-pressed="true"] {
     background-color: var(--color-accent);
     color: var(--color-text);
@@ -399,4 +402,49 @@ footer {
     background-color: var(--color-section);
     color: var(--color-text);
     text-align: center;
+}
+
+/* keeps the line breaks of the poem */
+#poemExcerpt {
+    white-space: pre-line;
+}
+
+.poet-card img {
+    max-width: 100%;
+    height: auto;
+}
+
+/* the poem card fades in each time there is a new poem */
+.fade-in {
+    animation: fadeIn 0.6s ease-in;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* the heart button pulses when the poem is saved */
+.favorite-btn.saved {
+    animation: pulse 0.4s ease-in-out;
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.2); }
+    100% { transform: scale(1); }
+}
+
+/* no animation for people who asked their device to reduce motion */
+@media (prefers-reduced-motion: reduce) {
+    .fade-in,
+    .favorite-btn.saved {
+        animation: none;
+    }
 }
