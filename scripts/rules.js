@@ -6,9 +6,9 @@ const allPoetsContainer = document.getElementById("fullPoetsGrid");
 const filteredPoetsContainer = document.getElementById("filteredPoetsGrid");
 const filterBar = document.getElementById("filterBar");
 
-// shows the rule cards
-function showRules() {
-    rules.forEach((rule) => {
+// shows the rule cards from a list
+function showRules(list) {
+    list.forEach((rule) => {
         const card = document.createElement("article");
         const title = document.createElement("h3");
         const description = document.createElement("p");
@@ -20,6 +20,23 @@ function showRules() {
         card.append(title, description);
         rulesContainer.appendChild(card);
     });
+}
+
+// gets the rules from data/rules.json, or uses the local list if it does not work
+async function loadRules() {
+    try {
+        const response = await fetch("data/rules.json");
+
+        if (!response.ok) {
+            throw new Error(`rules.json error: ${response.status}`);
+        }
+
+        const data = await response.json();
+        showRules(data);
+    } catch (error) {
+        console.error(`Could not load rules.json, using the local list: ${error}`);
+        showRules(rules);
+    }
 }
 
 // shows the poet cards of a list inside a container
@@ -97,7 +114,7 @@ function handleFilterClick(event) {
 
 filterBar.addEventListener("click", handleFilterClick);
 
-showRules();
+loadRules();
 buildFilterButtons();
 showPoets(poets, allPoetsContainer);
 showPoets(poets, filteredPoetsContainer);
