@@ -21,17 +21,34 @@ export async function addPoetCard(poet, container) {
 
         description.textContent = summary.text;
 
-        if (summary.photo) {
-            const photo = document.createElement("img");
-
-            photo.src = summary.photo;
-            photo.alt = `Photo of ${poet.name}`;
-            photo.loading = "lazy";
-            card.prepend(photo);
-        }
+        addPoetPhoto(card, poet, summary.photo);
     } catch (error) {
         // Wikipedia did not answer: show our own short text
         description.textContent = poet.known;
+        addPoetPhoto(card, poet);
         console.error(`Wikipedia did not work for ${poet.name}: ${error}`);
     }
+}
+
+function addPoetPhoto(card, poet, photoUrl = null) {
+    const isSarahKay = poet.name === "Sarah Kay";
+    const fallbackUrl = new URL("../images/OIP.jpeg", import.meta.url).href;
+
+    if (!photoUrl && !isSarahKay) {
+        return;
+    }
+
+    const photo = document.createElement("img");
+    photo.alt = `Photo of ${poet.name}`;
+    photo.loading = "lazy";
+
+    if (isSarahKay) {
+        photo.onerror = () => {
+            photo.onerror = null;
+            photo.src = fallbackUrl;
+        };
+    }
+
+    photo.src = photoUrl || fallbackUrl;
+    card.prepend(photo);
 }
