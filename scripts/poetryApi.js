@@ -1,7 +1,6 @@
 // gets poems from the PoetryDB API
 const API_URL = "https://poetrydb.org";
 
-// changes a PoetryDB poem into an object with a title, an author and an excerpt
 function formatPoem(poem) {
     const firstLines = poem.lines.slice(0, 6);
 
